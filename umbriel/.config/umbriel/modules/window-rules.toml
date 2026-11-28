@@ -121,6 +121,12 @@ default_floating = true
 match.app_id = '^hyprland-share-picker$'
 default_floating = true
 
+# luciole
+[[window_rule]]
+match.app_id = '^dev.noctalia.luciole$'
+default_floating = true
+default_floating_size = { width = 0.50, height = 0.55 }
+
 # Thunar
 # Main window rule
 [[window_rule]]
