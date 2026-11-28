@@ -9,7 +9,7 @@
 # Launchers
 # ------------------
 "Mod+Return" = { action = "spawn kitty", repeat = false }
-"Mod+E" = { action = "spawn thunar", repeat = false }
+"Mod+E" = { action = "spawn luciole", repeat = false }
 "Mod+Shift+T" = { action = "spawn gnome-text-editor --new-window", repeat = false }
 "XF86Calculator" = { action = "spawn gnome-calculator", repeat = false }
 "Mod+Shift+C" = { action = "spawn gnome-calculator", repeat = false }
