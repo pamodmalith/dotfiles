@@ -196,36 +196,6 @@ default_floating = true
 match.app_id = '^([Zz]oom|[Zz]oom [Ww]orkplace)$'
 default_floating = true
 
-[[window_rule]]
-match.app_id = '^([Zz]oom|[Zz]oom [Ww]orkplace)$'
-match.title = '^(as_toolbar|annotate_toolbar|toolbar_window|cpt_share_buffer.*)$'
-default_floating = true
-default_pinned = true
-default_focused = false
-shadow = false
-
-[[window_rule]]
-match.app_id = '^([Zz]oom|[Zz]oom [Ww]orkplace)$'
-match.title = '.*(Annotate|annotation|Draw).*'
-default_floating = true
-default_pinned = true
-default_focused = false
-
-[[window_rule]]
-match.app_id = '^([Zz]oom|[Zz]oom [Ww]orkplace)$'
-match.title = '^(zoom_linux_float_video_window|floating_video_window)$'
-default_floating = true
-default_pinned = true
-default_focused = false
-
-[[window_rule]]
-match.app_id = '^([Zz]oom|[Zz]oom [Ww]orkplace)$'
-match.title = '^(ZPDrawingBufferWindow|notification_window)$'
-default_floating = true
-default_focused = false
-shadow = false
-default_pinned = true
-
 # Obsidian: main window stays tiled, secondary windows float
 [[window_rule]]
 match.app_id = "^md\\.obsidian\\.Obsidian$"
