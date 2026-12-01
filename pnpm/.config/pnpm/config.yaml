@@ -1,0 +1,7 @@
+# --- pnpm init Defaults ---
+initVersion: "1.0.0"
+initLicense: "MIT"
+initType: "module"
+initPackageManager: true
+initAuthorName: "Pamod Malith"
+initAuthorEmail: "dev.pamodmalith@gmail.com"
