@@ -22,7 +22,7 @@ sudo pacman -S --needed --noconfirm \
   zsh zsh-autosuggestions zsh-syntax-highlighting zsh-history-substring-search \
   starship zoxide fzf eza bat fd gum inotify-tools stow \
   parted exfatprogs \
-  mise
+  mise atuin
 
 echo "==> [2/4] Stowing dotfiles (symlinking $PACKAGE into \$HOME)..."
 command -v stow >/dev/null 2>&1 || {

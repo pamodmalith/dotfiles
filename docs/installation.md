@@ -40,7 +40,7 @@ Install the Zsh stack and CLI tools (the same list installed by [`setup/setup_zs
 sudo pacman -S --needed \
   zsh zsh-autosuggestions zsh-syntax-highlighting zsh-history-substring-search \
   starship zoxide fzf eza bat fd gum inotify-tools stow \
-  parted exfatprogs mise
+  parted exfatprogs mise atuin
 ```
 
 Install extras referenced by scripts, aliases, and configs:
