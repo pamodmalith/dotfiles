@@ -120,6 +120,7 @@ installed.
 | Autosuggestions | `source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh` | `zsh-autosuggestions` |
 | Syntax highlighting | `source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh` | `zsh-syntax-highlighting` |
 | History substring search | `source /usr/share/zsh/plugins/zsh-history-substring-search/zsh-history-substring-search.zsh` | `zsh-history-substring-search` |
+| Atuin history search | `eval "$(atuin init zsh --disable-up-arrow --disable-ai)"` | `atuin` |
 
 ### `keybindings.zsh`
 
@@ -140,7 +141,8 @@ Keyboard shortcuts and widget bindings.
 * Fast shell startup (only guards and cheap evals — no heavy frameworks)
 * Starship prompt
 * zoxide directory jumping
-* fzf integration (Ctrl-R history, Ctrl-T files, `ff` file finder)
+* fzf integration (Ctrl-T files, Alt-C directories, `ff` file finder)
+* Atuin history search (Ctrl-R)
 * mise (node + other runtime version management; replaces fnm)
 * Autosuggestions
 * Syntax highlighting
@@ -187,6 +189,7 @@ installing the tool is all it takes to turn the feature on.
 | `zsh-autosuggestions` | `sudo pacman -S zsh-autosuggestions` | `source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh` | Ghost-text suggestions |
 | `zsh-syntax-highlighting` | `sudo pacman -S zsh-syntax-highlighting` | `source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh` | Syntax highlighting |
 | `zsh-history-substring-search` | `sudo pacman -S zsh-history-substring-search` | `source /usr/share/zsh/plugins/zsh-history-substring-search/zsh-history-substring-search.zsh` | Arrow-key history search |
+| `atuin` | `sudo pacman -S atuin` | `eval "$(atuin init zsh --disable-up-arrow --disable-ai)"` | Ctrl-R history search |
 
 Tools the **handy functions/aliases** use (not `eval`/`source`, but needed for
 full feature parity):

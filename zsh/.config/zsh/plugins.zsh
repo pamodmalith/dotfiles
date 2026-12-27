@@ -34,6 +34,12 @@ if command -v mise >/dev/null 2>&1; then
   eval "$(mise activate zsh)"
 fi
 
+# --- uv (universal version manager) ---
+#   Required tool: uv  ->  eval "$(uv generate-shell-completion zsh)"
+if (( $+commands[uv])); then
+    eval "$(uv generate-shell-completion zsh)"
+fi
+
 # --- zsh-autosuggestions (grey ghost-text suggestions) ---
 #   Required package: zsh-autosuggestions
 #   -> source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
@@ -55,4 +61,10 @@ fi
 #   -> source /usr/share/zsh/plugins/zsh-history-substring-search/zsh-history-substring-search.zsh
 if [[ -f /usr/share/zsh/plugins/zsh-history-substring-search/zsh-history-substring-search.zsh ]]; then
   source /usr/share/zsh/plugins/zsh-history-substring-search/zsh-history-substring-search.zsh
+fi
+
+# --- Atuin (history search on Ctrl-R; fzf keeps Ctrl-T / Alt-C) ---
+#   Keep after fzf and zsh-autosuggestions.
+if command -v atuin >/dev/null 2>&1; then
+  eval "$(atuin init zsh --disable-up-arrow)"
 fi

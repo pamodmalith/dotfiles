@@ -34,8 +34,3 @@ source ~/.config/zsh/options.zsh
 
 # Source secrets if the file exists.
 [[ -f ~/.secrets ]] && source ~/.secrets
-
-# Initialize uv shell completion when uv is available.
-if (( $+commands[uv])); then
-    eval "$(uv generate-shell-completion zsh)"
-fi
