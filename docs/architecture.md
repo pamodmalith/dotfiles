@@ -1,23 +1,15 @@
 ## System Architecture
 
-**OS:** Arch Linux
+**OS:** CachyOS
 
-**Desktop:** Hyprland
+**Desktop:** Umbriel
+
+**Desktop Shell:** Noctalia
 
 **Terminal:** Kitty
 
 **Shell:** Zsh + Starship
 
-**File Manager:** Thunar + Yazi
+**File Manager:** Luciole + Yazi
 
 **Editor:** Neovim + VS Code
-
-**Launcher:** Rofi
-
-**Notifications:** Wayle
-
-**Status Bar:** Wayle
-
-**Power Menu:** wlogout
-
-**PDF Viewer:** Zathura
