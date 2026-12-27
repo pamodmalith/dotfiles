@@ -1,273 +1,430 @@
 # dotfiles
 
-Personal configuration files for **Pamod Malith** — a **CachyOS** / Hyprland desktop environment.
+Personal dotfiles for a **CachyOS** desktop built around **[Umbriel](https://docs.noctalia.dev/umbriel/)** and **[Noctalia](https://noctalia.dev/)**, managed with GNU Stow.
 
-## System Overview
+> **Before reusing on another machine:** several files contain hardcoded machine-specific or personal values — `/home/pamod` paths, monitor names (`eDP-1`, `HDMI-A-1`), external drive paths (`/mnt/data_drive`), git/pnpm author info, and personal compose sequences in `.XCompose`. Update these after cloning. See [Hardcoded Values to Customize](#6-hardcoded-values-to-customize).
 
-| Component     | Choice                                              |
-| ------------- | --------------------------------------------------- |
-| OS            | [CachyOS](https://cachyos.org/) (Arch-based)        |
-| Compositor    | [Hyprland](hypr/.config/hypr/)                      |
-| Session       | [UWSM](uwsm/.config/uwsm/env)                       |
-| Shell         | Zsh (framework-free)                                |
-| Prompt        | [Starship](https://starship.rs/)                    |
-| Terminal      | [Kitty](kitty/.config/kitty/kitty.conf)             |
-| Editor        | [Neovim](nvim/.config/nvim/) (LazyVim) + VS Code    |
-| Launcher      | [Rofi](rofi/.config/rofi/) (12 themes)              |
-| Bar           | [Noctalia](https://noctalia.dev/) (GTK4-based)      |
-| Notifications | Noctalia (built-in center + popups)                 |
-| Lock Screen   | hyprlock + hypridle                                 |
-| Power Menu    | [wlogout](wlogout/.config/wlogout/)                 |
-| PDF Viewer    | [Zathura](zathura/.config/zathura/zathurarc)        |
-| File Manager  | Thunar + Yazi                                       |
-| Clipboard     | cliphist + wl-clip-persist                          |
-| Video         | [MPV](mpv/.config/mpv/mpv.conf)                     |
-| Compose Key   | [XCompose](xcompose/.XCompose) (GTK/Qt via xim)     |
-| AI Assistant  | [OpenCode](opencode/.config/opencode/)              |
-| Theming       | Noctalia (Material 3, wallpaper-based, templates)   |
+## Components
+
+| Component | Choice | Config |
+| --- | --- | --- |
+| OS | [CachyOS](https://cachyos.org/) (Arch-based) | — |
+| Compositor | [Umbriel](https://docs.noctalia.dev/umbriel/) (horizontal scrolling) | [`umbriel/.config/umbriel/`](umbriel/.config/umbriel/) |
+| Shell & Bar | Noctalia (top bar + auto-hiding dock) | `~/.local/state/noctalia/settings.toml` (not stowed) |
+| Notifications | Noctalia (built-in center & popups) | `~/.local/state/noctalia/settings.toml` |
+| Lock & Idle | Noctalia idle service & lockscreen widgets | `~/.local/state/noctalia/settings.toml` |
+| Launcher & Clipboard | Noctalia launcher (`/emo` for emoji) & clipboard panel | [`umbriel/.config/umbriel/modules/keybinds.toml`](umbriel/.config/umbriel/modules/keybinds.toml) |
+| Terminal | Kitty (`FiraCode Nerd Font`) | [`kitty/.config/kitty/kitty.conf`](kitty/.config/kitty/kitty.conf) |
+| Shell | Zsh (framework-free, modular) | [`zsh/`](zsh/) |
+| Prompt | Starship | [`starship/.config/starship.toml`](starship/.config/starship.toml) |
+| Editor | Neovim (LazyVim) + VS Code (optional) | [`nvim/.config/nvim/`](nvim/.config/nvim/) |
+| File Manager | Luciole (primary, `Mod+E`) + Thunar | [`umbriel/.config/umbriel/modules/keybinds.toml`](umbriel/.config/umbriel/modules/keybinds.toml) |
+| Browser | Firefox | — |
+| PDF Viewer | Zathura | [`zathura/.config/zathura/zathurarc`](zathura/.config/zathura/zathurarc) |
+| Video Player | mpv (Wayland, `gpu-hq`) | [`mpv/.config/mpv/mpv.conf`](mpv/.config/mpv/mpv.conf) |
+| System Info | Fastfetch (`pokeget` sprite logo) | [`fastfetch/.config/fastfetch/config.jsonc`](fastfetch/.config/fastfetch/config.jsonc) |
+| System Monitor | btop (`Ctrl+Shift+Escape`) | — |
+| Theming | Noctalia wallpaper-based palette + templates | `~/.local/state/noctalia/settings.toml` |
+| Cursor | `Bibata-Modern-Ice` (24px) | [`umbriel/.config/umbriel/modules/input.toml`](umbriel/.config/umbriel/modules/input.toml) |
+| Color Picker | `hyprpicker` (`Mod+P`) | [`umbriel/.config/umbriel/modules/keybinds.toml`](umbriel/.config/umbriel/modules/keybinds.toml) |
+| Screenshots | Noctalia built-in region/fullscreen capture | [`umbriel/.config/umbriel/modules/keybinds.toml`](umbriel/.config/umbriel/modules/keybinds.toml) |
+| Compose Key | XCompose (`compose:ralt` via `xim`) | [`xcompose/.XCompose`](xcompose/.XCompose) |
+| AI Assistant | OpenCode | [`opencode/.config/opencode/opencode.jsonc`](opencode/.config/opencode/opencode.jsonc) |
+| Git & Node | Git + pnpm + mise | [`git/`](git/), [`pnpm/.config/pnpm/config.yaml`](pnpm/.config/pnpm/config.yaml) |
+| Backups | rclone + systemd user timer *(optional; not enabled on this machine)* | [`rclone/`](rclone/) |
+
+## Screenshots
+
+<!-- Add screenshots to the repo (e.g. under assets/) and embed them here:
+![Desktop](assets/desktop.png)
+![Overview](assets/overview.png)
+-->
+
+*No screenshots are currently committed to this repository.*
+
+## Highlights
+
+### Umbriel
+
+Modular TOML configuration rooted at [`umbriel/.config/umbriel/config.toml`](umbriel/.config/umbriel/config.toml), which includes 11 modules under [`umbriel/.config/umbriel/modules/`](umbriel/.config/umbriel/modules/) plus an optional Noctalia-generated `noctalia.toml` color palette:
+
+- **Scrolling layout** (`layout.toml`): horizontal scrolling with `gap = 8`, `default_extent_fraction = 0.5`, extent presets `[0.333, 0.5, 0.667]`, and `new_tab_position = "after_active"`.
+- **Outputs** (`outputs.toml`): `eDP-1` (`1920x1080@60` at `[0, 0]`) and `HDMI-A-1` (`1920x1080@60` at `[1920, 0]`, `vrr = "fullscreen"`), both using dynamic workspaces with `min_workspaces = 5`.
+- **Autostart & environment** (`general.toml`): starts `noctalia` and runs `xhost +SI:localuser:root`; enables XWayland native resolution and XSettings; attaches modal dialogs; sets `BROWSER`, `QT_QPA_PLATFORM`, `QT_QPA_PLATFORMTHEME`, `ELECTRON_OZONE_PLATFORM_HINT`, `GTK_IM_MODULE`, `QT_IM_MODULE`, and `XCOMPOSEFILE`; handles laptop lid close/open events for `eDP-1`.
+- **Appearance** (`appearance.toml`): `prefer_no_csd = true`, 2px borders, 10px corner radius, `opaque_fullscreen = true`, and optimized 4-pass blur (`radius = 5`). Colors are overridden by `~/.config/umbriel/noctalia.toml` when present.
+- **Input** (`input.toml`): flat acceleration for mouse and touchpad, natural scroll and tap-to-click, `compose:ralt`, NumLock toggle, `Bibata-Modern-Ice` 24px cursor, sloppy focus without hover-raise, and `middle_click_paste = false`.
+- **Overview & hot corner** (`hot-corners.toml`): tapping standalone `Mod` toggles the overview; the top-left hot corner opens it after `500ms`.
+- **Window & layer rules** (`window-rules.toml`, `layer-rules.toml`): wallpaper blur on windows and Noctalia layers (with live unoptimized blur for notifications, dock, panels, and OSDs), PiP pinned bottom-right, games/Steam routed to `HDMI-A-1` with pointer confinement, Discord/Vesktop and `.exe`/launcher windows routed to `eDP-1`, and floating rules for dialogs, Thunar operations, Luciole, mpv, Zathura, pavucontrol, qView, Ark, Swash, AB Download Manager, Zoom, and Obsidian secondary windows.
+- **Named scratchpads** (`workspaces.toml`): `s` and `magic`.
+- **Effects** (`effects.toml`): commented reference template for bundled border/cursor/audio-reactive presets (none enabled).
+
+### Noctalia
+
+Noctalia's active configuration is stored outside this repo at `~/.local/state/noctalia/settings.toml` (not stowed). Current setup snapshot:
+
+- **Top bar**:
+  - Start: `workspaces` (`minimal`), `ocr` (`fel/ocr`), `wallhaven` (`noctalia/wallhaven`), `widget` (`adam-gassem/pomodoro-heatmap`), `bar` (`noctalia/umbriel-companion`)
+  - Center: `cat` (`dotnetrob/cat`), `clock`, `taskbar` (`only_active_workspace = true`)
+  - End: `media`, `tray` (capsule), `notifications`, `clipboard`, `network` (peek on hover), `bluetooth`, `volume`, `brightness` (`ddcutil` enabled), `battery` (`hide_when_full`), `caffeine`, `session`
+- **Dock**: enabled, `active_monitor_only = true`, `smart_auto_hide = true`, `icon_size = 35`, pinned `dev.noctalia.luciole`, `firefox`, and `kitty`.
+- **Idle & lockscreen**: locks after `180s` (3m), turns screen off after `240s` (4m), locks and suspends after `900s` (15m). Separate `login_box` widgets are configured for `eDP-1` (regular, with weather and unlock hint) and `HDMI-A-1` (compact).
+- **Theming**: wallpaper-driven (`source = "wallpaper"`, `wallpaper_scheme = "soft"`, `pure_black_dark = true`) with built-in templates for `foot`, `gtk3`, `gtk4`, `kcolorscheme`, `kitty`, `luciole`, `qt`, and `umbriel`, plus community template `vscode`.
+- **Shell features**: built-in polkit agent, screen time tracking, translucent glass panels, `umbriel_audio_provider_enabled = true`, and disabled shell animations.
+- **Enabled plugins**: `kjvdven/case-convert`, `dotnetrob/cat`, `fel/ocr`, `noctalia/wallhaven`, `yuuto/arch-updater`, `thepunkoff/pomodoro`, `adam-gassem/pomodoro-heatmap`, `noctalia/umbriel-companion`, `noctalia/bongocat`, and `noctalia/wallpaper_depth`.
+
+### Zsh
+
+Framework-free, modular config split across [`zsh/.zshrc`](zsh/.zshrc) and [`zsh/.config/zsh/`](zsh/.config/zsh/):
+
+- **Load order**: `exports` -> `aliases` + `aliases-omarchy` -> `functions` + `functions-omarchy` -> `completion` -> `plugins` -> `keybindings` -> `options`.
+- **Guarded integrations** (`plugins.zsh`): Starship, zoxide, fzf (`Ctrl-R`, `Ctrl-T`), mise, `zsh-autosuggestions`, `zsh-syntax-highlighting`, and `zsh-history-substring-search`. Every integration is skipped cleanly if its tool isn't installed.
+- **Also initialized in `.zshrc`**: `uv generate-shell-completion zsh` when `uv` is installed, plus optional `~/.secrets` sourcing (see note below).
+- **Aliases & helpers**: `eza` (`ls`, `ll`, `la`, `lsa`, `lt`, `lta`), `bat` (`cat` + `MANPAGER`), `paru` (`s`, `i`), `fzf` finder (`ff` with kitty image preview, `eff`, `sff`), zoxide-backed `cd` (`zd`), `mkcd` + auto-`ls` `chpwd` hook, `open`, `n` (`nvim`), git shortcuts (`g`, `gcm`, `gcam`, `gcad`), and Omarchy-ported helpers (`compress`/`decompress`, worktrees `ga`/`gd`, SSH port forwards `fip`/`dip`/`lip`, rsync watchers `rsw`/`lsw`/`dsw`, reconnecting `ssh` wrapper, `format-drive`, and tmux layouts `tdl`/`tds`/`tdlm`/`tsl`).
+- **History & completion**: 10,000-line shared, deduplicated, timestamped history; cached `compinit` with case-insensitive menu selection; Emacs keybindings with word movement and prefix history search.
+
+> **Known typo in [`zsh/.zshrc`](zsh/.zshrc):** line 36 reads `source ~/.secretseval` instead of `source ~/.secrets`. Fix it locally if you use a `~/.secrets` file.
+
+### Scripts
+
+Executable utilities in [`scripts/.local/bin/`](scripts/.local/bin/) (symlinked to `~/.local/bin/` when stowed):
+
+| Script | Purpose |
+| --- | --- |
+| [`update`](scripts/.local/bin/update) | Checks connectivity (`archlinux.org`), runs `sudo pacman -Syu`, runs `paru -Sua` if installed, and lists orphan packages without removing them. |
+| [`cleanup`](scripts/.local/bin/cleanup) | Runs `sudo paccache -r` (if `pacman-contrib` is installed), vacuums systemd journal to 2 weeks, lists orphan packages, and clears `~/.cache/thumbnails/*`. |
+| [`extract`](scripts/.local/bin/extract) | Extracts `.tar.bz2`/`.tbz2`, `.tar.gz`/`.tgz`, `.tar.xz`/`.txz`, `.tar`, `.zip`, `.7z`, `.rar`, `.gz`, `.bz2`, and `.xz` archives. |
+| [`update-spotify-adblock`](scripts/.local/bin/update-spotify-adblock) | Fetches upstream `abba23/spotify-adblock` `config.toml` into `/etc/spotify-adblock/config.toml` (only runs if that directory exists). |
 
 ## Directory Structure
 
-```
+```text
 dotfiles/
-├── hypr/         — Hyprland compositor (Lua modules)
-├── uwsm/         — UWSM session environment variables
-├── rofi/         — App launcher & menus
-├── kitty/        — Terminal emulator
-├── nvim/         — Neovim (LazyVim)
-├── zsh/          — Shell config (modular)
-├── starship/     — Prompt
-├── mpv/          — Video player
-├── zathura/      — PDF viewer
-├── git/          — Global git config
-├── opencode/     — AI coding assistant
-├── setup/        — One-time machine setup (install + stow)
-├── scripts/      — System utilities (update, cleanup, extract)
-├── docs/         — Architecture notes
-├── xfce4/        — XFCE helpers (kitty terminal)
-├── xcompose/     — Custom compose key sequences
-├── .vscode/      — Editor settings
-└── archive/      — Retired configs (waybar, swaync, wayle, hypr screenshots)
+├── .gitignore                  # Ignores ~/.secrets
+├── .luarc.json                 # Legacy LuaLS stub path (/usr/share/hypr/stubs)
+├── .vscode/
+│   └── settings.json           # Legacy workspace Lua stub & cSpell words
+├── LICENSE                     # MIT License
+├── README.md
+├── archive/                    # Retired configs
+│   ├── hypr/                   # Hyprland (Lua modules, hypridle, hyprlock, scripts)
+│   ├── swaync/                 # SwayNC notification daemon
+│   └── waybar/                 # Waybar status bar
+├── docs/                       # Notes (architecture.md, cli-tools.md, umbriel-migration.md; partly outdated)
+├── fastfetch/
+│   └── .config/fastfetch/config.jsonc
+├── git/
+│   ├── .gitconfig
+│   ├── .gitignore_global
+│   └── README.md
+├── kitty/
+│   └── .config/kitty/kitty.conf
+├── mpv/
+│   └── .config/mpv/mpv.conf
+├── nvim/
+│   └── .config/nvim/           # LazyVim starter config (init.lua, lua/, lazy-lock.json, stylua.toml)
+├── opencode/
+│   └── .config/opencode/opencode.jsonc
+├── pnpm/
+│   └── .config/pnpm/config.yaml
+├── rclone/                     # Optional Google Drive backup (not currently active)
+│   ├── .config/rclone/filters.txt
+│   ├── .config/systemd/user/rclone-backup.{service,timer}
+│   ├── .local/bin/rclone-backup.sh
+│   └── README.md
+├── rofi/                       # Unused (still outside archive/)
+├── scripts/
+│   ├── .local/bin/{cleanup,extract,update,update-spotify-adblock}
+│   └── README.md
+├── setup/
+│   └── setup_zsh.sh            # Zsh-only installer & stow helper (not a full dotfiles installer)
+├── starship/
+│   └── .config/starship.toml
+├── umbriel/
+│   └── .config/umbriel/
+│       ├── config.toml
+│       └── modules/            # appearance, effects, general, hot-corners, input,
+│                               # keybinds, layout, outputs, window-rules, workspaces, layer-rules
+├── uwsm/
+│   └── .config/uwsm/env        # Legacy/reference session env (Umbriel sets [environment] directly)
+├── wayle/                      # Unused (still outside archive/)
+├── wlogout/                    # Unused (still outside archive/)
+├── xcompose/
+│   └── .XCompose               # Personal compose sequences (review/replace before stowing)
+├── xfce4/
+│   └── .config/xfce4/helpers.rc
+├── zathura/
+│   └── .config/zathura/zathurarc
+└── zsh/
+    ├── .zshrc
+    ├── .config/zsh/            # aliases, aliases-omarchy, completion, exports,
+    │                           # functions, functions-omarchy, keybindings, options, plugins
+    └── README.md
 ```
 
-Every config follows the `~/.config/<app>/` XDG convention. Apply with GNU `stow` or manual symlinks — or run `bash ~/dotfiles/setup/setup_zsh.sh` for a one-shot setup of the zsh stack (installs tools, stows the `zsh` package, sets zsh as login shell).
+## Install Guide (Fresh CachyOS / Arch)
 
-**Note:** Noctalia config lives at `~/.config/noctalia/` (not yet stowed). It uses Material 3 theming with wallpaper-based color generation (`m3-tonal-spot` scheme) and templates for GTK3/4, Kitty, Qt, btop, and more.
+### 1. Prerequisites
 
-## Hyprland
+Install base tools from the official repositories:
 
-Modular Lua configuration split into single-purpose files:
+```bash
+sudo pacman -S --needed git curl base-devel stow
+```
 
-| Module              | Purpose                                                       |
-| ------------------- | ------------------------------------------------------------- |
-| `variables.lua`     | Central app paths, monitor names, workspace count             |
-| `monitors.lua`      | eDP-1 laptop + HDMI-A-1 external display                      |
-| `autostart.lua`     | Launches noctalia, cliphist, hypridle, polkit agent           |
-| `binds.lua`         | Keybindings (`Super` + key combos)                            |
-| `decorations.lua`   | Gaps, borders, shadows, blur                                  |
-| `animations.lua`    | Curves and window animations                                  |
-| `colors.lua`        | Cachy color definitions for decorations                       |
-| `env.lua`           | Stub — env vars live in UWSM (`~/.config/uwsm/env`)           |
-| `input.lua`         | Keyboard layout (US), touchpad, gestures                      |
-| `layout.lua`        | Dwindle, Master, Scrolling layouts                            |
-| `misc.lua`          | Misc settings                                                 |
-| `windowrules.lua`   | Floating rules for dialogs, PIP, media apps                   |
-| `workspaces.lua`    | Workspace rules                                               |
+`paru` is available directly from the CachyOS repository (`sudo pacman -S --needed paru`). On plain Arch Linux, build `paru` from the AUR if you want an AUR helper.
 
-Also includes `hypridle.conf` (idle timeout → dim → lock → suspend) and `hyprlock.conf` (lock screen).
+### 2. Packages
 
-## Noctalia
+Every package below was verified against this machine's CachyOS/Arch sync databases (`pacman -Si`) or the AUR (`paru -Si`).
 
-GTK4-based bar/shell replacing Waybar/Wayle/SwayNC. Configured via `~/.config/noctalia/config.toml`:
+**Official repositories (`core`, `extra`, `cachyos`, `cachyos-v4`, `cachyos-extra-v4`):**
 
-**Bar layout** (top, 35px thick, concave corners):
-- Start: `launcher`, `clock`, `spacer`, `group:g1` (temp, GPU, RAM)
-- Center: `workspaces`, `spacer`, `active_window`
-- End: `media`, `spacer`, `tray`, `notifications`, `network`, `volume`, `session`
+```bash
+# Desktop, compositor, shell & apps
+sudo pacman -S --needed \
+  umbriel noctalia luciole bibata-cursor-theme xorg-xhost qt6ct ddcutil swash \
+  kitty firefox thunar neovim mpv zathura zathura-pdf-poppler \
+  btop gnome-calculator gnome-text-editor hyprpicker opencode fastfetch \
+  ttf-firacode-nerd
 
-**Widgets configured:**
-| Widget | Purpose |
-|--------|---------|
-| `launcher` | App menu (secondary color) |
-| `clock` | Time/date format: `HH:MM Day MM/DD/YY` |
-| `workspaces` | Capsule pills, active=primary, inactive scaled 0.8 |
-| `active_window` | Focused window title |
-| `media` | Media player, hides when idle, title scroll on hover |
-| `tray` | System tray in capsule (on_secondary fill) |
-| `notifications` | Notification center with popups |
-| `network` | WiFi/wired status |
-| `volume` | Volume control |
-| `session` | Power menu (error color) |
-| `group:g1` | Capsule: CPU temp (no value), GPU temp, RAM used |
+# Zsh stack & CLI tools (same list installed by setup/setup_zsh.sh)
+sudo pacman -S --needed \
+  zsh zsh-autosuggestions zsh-syntax-highlighting zsh-history-substring-search \
+  starship zoxide fzf eza bat fd gum inotify-tools stow \
+  parted exfatprogs mise
 
-**Shell features:**
-- Polkit agent enabled
-- Apps launched as systemd services
-- Screenshot → `swash` (clipboard + file)
-- Greeter sync (manual)
-- Session panel: floating, centered (lock/logout/suspend/reboot/shutdown)
+# Extras referenced by scripts, aliases, or configs
+sudo pacman -S --needed \
+  ripgrep jq pacman-contrib unzip 7zip unrar rclone pnpm uv
+```
 
-**Theming:**
-- Mode: dark
-- Source: wallpaper (Material 3 tonal-spot scheme)
-- Templates: btop, GTK3, GTK4, kcolorscheme, Kitty, Qt, alacritty
-- Palettes stored in `~/.config/noctalia/palettes/`
+**Optional packages:**
+- Official repos: `tmux` (for `t`, `tdl`, `tds`, `tdlm`, `tsl` in `zsh`), `yazi`, `uwsm`.
+- AUR: `pokeget` (or `pokeget-git`) — required for the Fastfetch sprite logo; `visual-studio-code-bin` — if using VS Code with Noctalia's `vscode` theme template.
 
-## Rofi
+```bash
+paru -S --needed pokeget visual-studio-code-bin
+```
 
-12 themed launcher variants under `rofi/.config/rofi/themes/` (thanks to [newmanls](https://github.com/newmanls/rofi-themes-collection)) plus scripts:
+> **Note:** `umbriel`, `noctalia`, `luciole`, `bibata-cursor-theme`, `swash`, and `paru` are in the CachyOS repositories. On plain Arch Linux without CachyOS repos enabled, check upstream docs or the AUR for equivalents.
 
-| Script | Purpose |
-|--------|---------|
-| `launcher.sh` | Application launcher (`rofi -show drun`) |
-| `cliphist-rofi-img` | Clipboard history with image previews (in `scripts/`) |
-| `screenshot-menu.sh` | Screenshot type selection menu |
+### 3. Clone the Repository
 
-The active theme is set in `main.rasi` (currently `rounded-blue-dark`).
+```bash
+git clone https://github.com/pamodmalith/dotfiles ~/dotfiles
+cd ~/dotfiles
+```
 
-## Zsh
+### 4. Back Up Existing Configs
 
-Framework-free modular config in `zsh/.config/zsh/`:
+Move any conflicting plain files or directories aside before running `stow` so it can create symlinks cleanly:
 
-| File | Purpose |
-|------|---------|
-| `aliases.zsh` | `eza` (ls), `bat` (cat), `paru`, `pomo` |
-| `aliases-omarchy.zsh` | Omarchy imports: eza extras, fzf finder (`ff`), git, AI/dev aliases |
-| `completion.zsh` | `compinit` with caching |
-| `exports.zsh` | PATH, `EDITOR`, `SDL_VIDEODRIVER`, bat-powered man pages |
-| `functions.zsh` | `mkcd`, auto-`ls` on dir change |
-| `functions-omarchy.zsh` | Omarchy ports: git worktrees, SSH tunnels, rsync watchers, tmux layouts |
-| `keybindings.zsh` | Emacs mode, word movement, history search |
-| `options.zsh` | History (10k lines, share, dedup) |
-| `plugins.zsh` | Starship, zoxide, fzf, mise, autosuggestions, syntax highlighting, history-substring-search |
+```bash
+backup_dir="$HOME/.dotfiles-backup-$(date +%Y%m%d-%H%M%S)"
+mkdir -p "$backup_dir"
 
-**Plugin integrations (guarded — only load if installed):**
-- Starship prompt
-- zoxide (smart `cd`)
-- fzf (Ctrl-R history, Ctrl-T files)
-- mise (dev runtimes: node, python, rust, etc. — replaces fnm)
-- zsh-autosuggestions
-- zsh-syntax-highlighting
-- zsh-history-substring-search (arrow keys match typed prefix)
+for path in \
+  ~/.zshrc ~/.gitconfig ~/.gitignore_global ~/.XCompose \
+  ~/.config/zsh ~/.config/umbriel ~/.config/fastfetch ~/.config/kitty \
+  ~/.config/mpv/mpv.conf ~/.config/nvim ~/.config/opencode \
+  ~/.config/pnpm ~/.config/starship.toml ~/.config/xfce4/helpers.rc \
+  ~/.config/zathura ~/.config/rclone ~/.config/systemd/user/rclone-backup.service \
+  ~/.config/systemd/user/rclone-backup.timer; do
+  if [ -e "$path" ] && [ ! -L "$path" ]; then
+    mv "$path" "$backup_dir/"
+  fi
+done
+```
 
-## Kitty
+### 5. Stow Packages
 
-Terminal emulator config (`kitty/.config/kitty/kitty.conf`):
-- Font: FiraCode Nerd Font (via `BEGIN_KITTY_FONTS` block)
-- Wayland native, GPU accelerated
-- Shell integration enabled (cursor shape at prompt, command output tracking)
-- Scrollback pager: `less`
-- URL handling with Ctrl+Click
-- Extensive performance, mouse, and visual tuning (most settings commented as reference)
-- Noctalia theme available at `~/.config/kitty/themes/noctalia.conf`
+Stow only the active packages you want from `~/dotfiles`:
 
-## Neovim (LazyVim)
+```bash
+cd ~/dotfiles
+mkdir -p ~/.config ~/.local/bin ~/.cache/zsh
 
-`nvim/.config/nvim/` — LazyVim-based setup:
-- `init.lua` → bootstraps `config.lazy`
-- `lua/config/` — options, keymaps, autocmds, lazy.nvim setup
-- `lua/plugins/` — plugin specifications
-- `stylua.toml` — formatter config
+# Core setup
+stow umbriel
+stow zsh
+stow git
+stow nvim
+stow fastfetch
+stow mpv
+stow zathura
+stow pnpm
+stow xfce4
+stow scripts
 
-## Starship
+# Optional / review before stowing
+stow kitty      # On this machine, ~/.config/kitty/kitty.conf is kept unstowed so Noctalia can include themes/noctalia.conf
+stow starship   # On this machine, ~/.config/starship.toml differs from the repo copy
+stow opencode   # Expects OPENROUTER_API_KEY / NVIDIA_API_KEY in environment
+stow xcompose   # Contains personal sequences — edit before stowing
+stow rclone     # Only if you configure the Google Drive remote and update paths
+```
 
-Minimal config (`starship/.config/starship.toml`):
-- `scan_timeout = 2000`
-- `command_timeout = 2000`
-- Theme/palette driven by Noctalia's Material 3 theming
+Alternatively, `setup/setup_zsh.sh` automates **only the Zsh stack** (installs the Zsh/CLI packages via `pacman`, backs up and stows `zsh`, checks syntax with `zsh -n ~/.zshrc`, and runs `chsh -s /usr/bin/zsh`). It does **not** install or stow Umbriel, Noctalia, or any other package.
 
-## MPV
+```bash
+bash ~/dotfiles/setup/setup_zsh.sh
+```
 
-`mpv/.config/mpv/mpv.conf`:
-- Wayland native (`gpu-context=wayland`)
-- High-quality profile (`gpu-hq`)
-- `keep-open=yes`, `autofit=70%`
-- `save-position-on-quit=yes` (resume movies)
+> **Note:** Noctalia's settings live at `~/.local/state/noctalia/settings.toml` and are **not** managed by this repo. Configure Noctalia via its settings UI (`Mod+Z`) after logging into Umbriel; enable the `umbriel` theme template so it generates `~/.config/umbriel/noctalia.toml`.
 
-## Zathura
+### 6. Hardcoded Values to Customize
 
-`zathura/.config/zathura/zathurarc`:
-- `selection-clipboard clipboard` (copy to system clipboard)
+Before or right after stowing, update these for your machine:
 
-## Git
+| File | What to change |
+| --- | --- |
+| [`umbriel/.config/umbriel/modules/general.toml`](umbriel/.config/umbriel/modules/general.toml) | `XCOMPOSEFILE = "/home/pamod/.XCompose"`, `lid_close` / `lid_open` output name (`eDP-1`) |
+| [`umbriel/.config/umbriel/modules/outputs.toml`](umbriel/.config/umbriel/modules/outputs.toml) | Monitor names (`eDP-1`, `HDMI-A-1`), modes, positions, scale, VRR (run `umbriel outputs` to list yours) |
+| [`umbriel/.config/umbriel/modules/window-rules.toml`](umbriel/.config/umbriel/modules/window-rules.toml) | `default_output` values referencing `eDP-1` and `HDMI-A-1` |
+| [`git/.gitconfig`](git/.gitconfig) | `[user]` name and email |
+| [`pnpm/.config/pnpm/config.yaml`](pnpm/.config/pnpm/config.yaml) | `initAuthorName` and `initAuthorEmail` |
+| [`xcompose/.XCompose`](xcompose/.XCompose) | Remove/replace personal info sequences |
+| [`rclone/.config/systemd/user/rclone-backup.service`](rclone/.config/systemd/user/rclone-backup.service) | `ExecStart=/home/pamod/.local/bin/rclone-backup.sh` |
+| [`rclone/.local/bin/rclone-backup.sh`](rclone/.local/bin/rclone-backup.sh) | `REMOTE` and `SOURCES` directories |
+| [`rclone/.config/rclone/filters.txt`](rclone/.config/rclone/filters.txt) | Personal folder names excluded from backup |
+| Noctalia (`~/.local/state/noctalia/settings.toml`) | `avatar_path`, `download_dir`, `screenshot.directory`, `wallpaper.*`, calendar account, lockscreen output names |
 
-Global config (`git/.gitconfig`):
-- User: Pamod Malith / dev.pamodmalith@gmail.com
-- Default branch: `main`
-- Editor: `nvim`
-- Global excludes: `~/.gitignore_global`
-- `push.autoSetupRemote = true`
-- `pull.rebase = false`
+### 7. Post-Install Steps
 
-## Wlogout
+**Default shell:** (skip if you ran `setup/setup_zsh.sh`)
 
-Power menu (`wlogout/.config/wlogout/`):
-- `layout` — 6 buttons: Lock, Hibernate, Logout, Shutdown, Suspend, Reboot
-- `style.css` — custom styling
-- Keybinds: `l`/`h`/`e`/`s`/`u`/`r`
+```bash
+chsh -s /usr/bin/zsh
+```
 
-## UWSM
+**Optional — rclone Google Drive backup timer:**
 
-Session environment (`uwsm/.config/uwsm/env`):
-- Browser: firefox
-- TERM: xterm-kitty
-- Qt/GTK: Wayland native with xcb fallback, qt6ct theming
-- Cursor: Bibata-Modern-Ice (24px)
-- Input method: xim (enforces XCompose across GTK/Qt)
-- XCOMPOSEFILE: `~/.XCompose`
-- NVIDIA env vars (commented)
+1. Configure a remote matching `REMOTE` in [`rclone/.local/bin/rclone-backup.sh`](rclone/.local/bin/rclone-backup.sh) (default: `gdrive`):
+   ```bash
+   rclone config
+   ```
+2. Edit `SOURCES`, `REMOTE`, `filters.txt`, and `ExecStart` in `rclone-backup.service`.
+3. Enable and start the daily 20:00 user timer (with `Persistent=true` and `OnBootSec=10min`):
+   ```bash
+   systemctl --user daemon-reload
+   systemctl --user enable --now rclone-backup.timer
+   ```
 
-## XCompose
+See [`rclone/README.md`](rclone/README.md) for manual runs and log inspection.
 
-Custom compose sequences (`.XCompose`):
-- `<Multi_key> <g> <g>` → λ
-- `<Multi_key> <less> <three>` → ❤️
-- `<Multi_key> <minus> <minus> <greater>` → ⟶
-- `<Multi_key> <asciitilde> <equal>` → ≈
-- Personal info shortcuts: name, student ID, phone, emails
+### 8. Verify Everything Works
 
-## XFCE4 Helpers
+```bash
+# Validate Umbriel config (run inside or outside Umbriel)
+umbriel config validate
 
-`xfce4/.config/xfce4/helpers.rc`:
-- `TerminalEmulator=kitty` (for XFCE apps that launch terminals)
+# Check Zsh syntax and active shell
+zsh -n ~/.zshrc
+echo "$SHELL"
 
-## Scripts
+# Check stow symlinks
+ls -la ~/.zshrc ~/.gitconfig ~/.XCompose
+ls -la ~/.config/umbriel ~/.config/zsh ~/.config/nvim ~/.local/bin
 
-System utilities in `scripts/.local/bin/`:
+# Verify scripts are on PATH
+command -v update cleanup extract
 
-| Script | Purpose |
-|--------|---------|
-| `update` | `pacman -Syu` + `paru -Sua` + orphan check (with network test) |
-| `cleanup` | `paccache -r`, journal vacuum (2 weeks), orphan check, `~/.cache/thumbnails` |
-| `extract` | Universal extractor: tar.bz2, tar.gz, tar.xz, tar, zip, 7z, rar, gz, bz2, xz |
+# If rclone timer was enabled
+systemctl --user list-timers | grep rclone-backup
+```
 
-## OpenCode
+Log out and select **Umbriel** in your display manager. Noctalia launches automatically via `[general].autostart`.
 
-AI coding assistant config (`opencode/.config/opencode/opencode.jsonc`)
+## Keybinds
 
-## Setup
+Taken from [`umbriel/.config/umbriel/modules/keybinds.toml`](umbriel/.config/umbriel/modules/keybinds.toml). Defining `[keybinds]` replaces Umbriel's built-in bind table. Press `Mod+K` anytime to toggle Umbriel's built-in cheatsheet.
 
-`setup/setup_zsh.sh` — One-shot zsh stack installer:
-1. Installs tools via pacman (zsh, starship, zoxide, fzf, eza, bat, fd, gum, inotify-tools, stow, mise, plugins)
-2. Stows `zsh` package (backs up existing files)
-3. Verifies config parses
-4. Sets zsh as default shell
+### Applications
 
-## CLI Tool Replacements
+| Keybind | Action |
+| --- | --- |
+| `Mod+Return` | Launch `kitty` |
+| `Mod+E` | Launch `luciole` |
+| `Mod+W` | Launch `firefox` |
+| `Mod+Shift+T` | Launch `gnome-text-editor --new-window` |
+| `Mod+Shift+C` / `XF86Calculator` | Launch `gnome-calculator` |
+| `Ctrl+Shift+Escape` | Launch `kitty -e btop` |
 
-| Tool | Replaces |
-|------|----------|
-| `eza` | `ls` |
-| `bat` | `cat` |
-| `fd` | `find` |
-| `rg` | `grep` |
-| `jq` | JSON processor |
-| `fzf` | Fuzzy finder |
-| `zoxide` | `cd` |
-| `mise` | `fnm` / `nvm` / `pyenv` / `rbenv` |
-| `gum` | Shell script UI (input, confirm, spin, table) |
-| `paru` | `yay` (AUR helper) |
+### Noctalia & Session
+
+| Keybind | Action |
+| --- | --- |
+| `Mod` (tap) | Toggle workspace overview |
+| `Mod+K` | Toggle Umbriel keybind cheatsheet |
+| `Mod+Space` | Toggle launcher |
+| `Mod+Period` | Toggle emoji picker (`launcher /emo`) |
+| `Mod+V` | Toggle clipboard panel |
+| `Mod+N` | Toggle notification center |
+| `Mod+X` | Toggle control center |
+| `Mod+Z` | Toggle Noctalia settings |
+| `Mod+Shift+W` | Toggle wallpaper picker |
+| `Mod+L` | Lock screen |
+| `Mod+Alt+C` | Toggle session / power menu |
+| `Mod+Tab` | Open Noctalia window switcher |
+| `Alt+Tab` | Focus next window |
+
+### Window Management & Layout
+
+| Keybind | Action |
+| --- | --- |
+| `Mod+Q` / `Mod+Shift+Q` | Close / force kill active window |
+| `Mod+T` | Toggle floating |
+| `Mod+D` | Toggle maximize |
+| `Mod+Ctrl+F` | Maximize to edges |
+| `Mod+F` | Toggle fullscreen |
+| `Mod+Shift+P` | Toggle pinned |
+| `Mod+M` / `Mod+Shift+M` | Minimize / restore minimized |
+| `Mod+Shift+Escape` | Toggle shortcuts inhibitor |
+| `Mod+R` / `Mod+Shift+R` | Cycle column width forward / backward (`33%`, `50%`, `67%`) |
+| `Mod+Left/Right/Up/Down` | Focus window or output in direction |
+| `Mod+Shift+Left/Right/Up/Down` | Move window or output in direction |
+
+### Workspaces & Scratchpads
+
+| Keybind | Action |
+| --- | --- |
+| `Mod+1..9, 0` | Switch to workspace 1–10 |
+| `Mod+Shift+1..9, 0` | Move active window to workspace 1–10 |
+| `Mod+Shift+Alt+1..9, 0` | Move active window silently to workspace 1–10 |
+| `Mod+Ctrl+Left/Right` or `Up/Down` | Previous / next workspace |
+| `Mod+Shift+Ctrl+Left/Right` | Move window to previous / next workspace |
+| `Mod+WheelUp/Down` | Focus left / right window |
+| `Mod+Ctrl+WheelUp/Down` | Previous / next workspace |
+| `Mod+Shift+Ctrl+WheelUp/Down` | Move window to previous / next workspace |
+| `Mod+S` / `Mod+Shift+S` | Toggle / send window to scratchpad `s` |
+| `Mod+A` / `Mod+Shift+A` | Toggle / send window to scratchpad `magic` |
+
+### Hardware, Media & Utilities
+
+| Keybind | Action |
+| --- | --- |
+| `XF86AudioRaiseVolume` / `LowerVolume` | Volume up / down (Noctalia, works when locked) |
+| `XF86AudioMute` / `XF86AudioMicMute` | Toggle audio / mic mute (Noctalia, works when locked) |
+| `XF86AudioPlay` / `Pause` / `Next` / `Prev` | Media controls (Noctalia, works when locked) |
+| `XF86MonBrightnessUp` / `Down` | Brightness up / down (Noctalia, works when locked) |
+| `Mod+P` | Color picker (`hyprpicker -a -n`) |
+| `Print` | Region screenshot (Noctalia, works when locked) |
+| `Mod+Print` | Fullscreen screenshot (Noctalia, works when locked) |
+
+## Archived & Unused Configs
+
+These configurations are kept for reference and are not part of the active setup:
+
+- **Inside [`archive/`](archive/):**
+  - [`archive/hypr/`](archive/hypr/) — former Hyprland compositor setup (Lua modules, `hypridle.conf`, `hyprlock.conf`, screenshot/battery scripts).
+  - [`archive/waybar/`](archive/waybar/) — former Waybar status bar config.
+  - [`archive/swaync/`](archive/swaync/) — former SwayNC notification daemon config.
+- **Still at repo root (no longer used):**
+  - [`rofi/`](rofi/) — replaced by Noctalia launcher and clipboard panel.
+  - [`wayle/`](wayle/) — replaced by Noctalia shell.
+  - [`wlogout/`](wlogout/) — replaced by Noctalia session panel.
+  - [`uwsm/`](uwsm/) — kept as reference; Umbriel manages `[environment]` in `modules/general.toml`.
 
 ## License
 
-Private config — feel free to borrow ideas.
+This project is licensed under the [MIT License](LICENSE) — Copyright (c) 2026 Pamod Malith.
