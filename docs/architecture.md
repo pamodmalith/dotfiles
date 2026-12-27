@@ -10,6 +10,6 @@
 
 **Shell:** Zsh + Starship
 
-**File Manager:** Luciole + Yazi
+**File Manager:** Luciole + Thunar
 
 **Editor:** Neovim + VS Code
